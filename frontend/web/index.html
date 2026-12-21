@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="PAWVIA – Community Pet Directory for registering pets, tracking vaccinations, lost &amp; found alerts, adoptions, and community announcements.">
+  <meta name="theme-color" content="#1F5A3D">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="PAWVIA">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>PAWVIA – Community Pet Directory</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background-color: #1F5A3D;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #pawvia-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #F6EFE2;
+      gap: 12px;
+      text-align: center;
+      padding: 16px;
+    }
+    #pawvia-loader .mark {
+      font-size: 48px;
+      background: #F6EFE2;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    #pawvia-loader h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 3px;
+    }
+    #pawvia-loader p {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="pawvia-loader">
+    <div class="mark">🐾</div>
+    <h1>PAWVIA</h1>
+    <p>Loading Community Pet Directory…</p>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
