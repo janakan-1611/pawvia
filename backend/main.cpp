@@ -106,4 +106,23 @@ int main() {
             res.set_content(R"({"error":"Invalid request."})", "application/json");
         }
     });
+
+    svr.Delete(R"(/api/pets/(\d+))", [](const Request& req, Response& res) {
+        cors(res);
+        int id = std::stoi(req.matches[1]);
+        std::lock_guard<std::mutex> lock(db_mutex);
+        auto pets = load_pets();
+        auto old = pets.size();
+        json filtered = json::array();
+        for (auto& p : pets) {
+            if (p.value("id", 0) != id) filtered.push_back(p);
+        }
+        if (filtered.size() == old) {
+            res.status = 404;
+            res.set_content(R"({"error":"Pet not found."})", "application/json");
+            return;
+        }
+        save_pets(filtered);
+        res.set_content(R"({"message":"Pet deleted."})", "application/json");
+    });
 }
