@@ -27,6 +27,12 @@ class DirectoryPage extends StatefulWidget {
 }
 
 class _DirectoryPageState extends State<DirectoryPage> {
+  // For Flutter Web/desktop use localhost. Android emulator: http://10.0.2.2:8081
+  static const api = 'http://localhost:8081/api/pets';
+  List pets = [];
+  bool loading = true;
+  String error = '';
+
   @override
   Widget build(BuildContext context) => const Scaffold(
         body: Center(child: Text('Pawvia • Community Pet Directory')),
