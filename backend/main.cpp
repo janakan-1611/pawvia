@@ -75,4 +75,35 @@ int main() {
             res.set_content(R"({"error":"Invalid JSON."})", "application/json");
         }
     });
+
+    svr.Put(R"(/api/pets/(\d+))", [](const Request& req, Response& res) {
+        cors(res);
+        try {
+            int id = std::stoi(req.matches[1]);
+            auto update = json::parse(req.body);
+            std::lock_guard<std::mutex> lock(db_mutex);
+            auto pets = load_pets();
+            bool found = false;
+            for (auto& p : pets) {
+                if (p.value("id", 0) == id) {
+                    for (auto key : {"name", "species", "breed", "owner", "contact", "location", "status"}) {
+                        if (update.contains(key) && update[key].is_string()) {
+                            p[key] = update[key];
+                        }
+                    }
+                    found = true;
+                    save_pets(pets);
+                    res.set_content(p.dump(), "application/json");
+                    break;
+                }
+            }
+            if (!found) {
+                res.status = 404;
+                res.set_content(R"({"error":"Pet not found."})", "application/json");
+            }
+        } catch (...) {
+            res.status = 400;
+            res.set_content(R"({"error":"Invalid request."})", "application/json");
+        }
+    });
 }
