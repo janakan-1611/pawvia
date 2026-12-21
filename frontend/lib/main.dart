@@ -116,6 +116,16 @@ class _DirectoryPageState extends State<DirectoryPage> {
                               v == null || v.trim().isEmpty ? 'Required field' : null,
                         ),
                       ),
+                    DropdownButtonFormField<String>(
+                      value: status,
+                      decoration: const InputDecoration(
+                        labelText: 'Directory status',
+                      ),
+                      items: ['Active', 'Missing', 'Reunited', 'Moved']
+                          .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                          .toList(),
+                      onChanged: (v) => setDialog(() => status = v ?? 'Active'),
+                    ),
                   ],
                 ),
               ),
