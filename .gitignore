@@ -1,17 +1,40 @@
-# Build outputs
+# C++ build artifacts & runtime data
 backend/build/
-frontend/build/
-*.exe
-*.obj
-
-# Local runtime data
+backend/backups/
 backend/pets.json
+*.exe
+*.o
+*.obj
+*.dll
+*.so
+*.dylib
+*.a
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.log
 
-# Flutter / Dart / IDE caches
+# Flutter / Dart build & cache artifacts
 frontend/.dart_tool/
-frontend/.flutter-plugins*
-frontend/.idea/
-frontend/*.iml
+frontend/.packages
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/pubspec.lock
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/ios/Pods/
+
+# IDE / OS / secrets
 .vscode/
+.idea/
+frontend/.idea/
+*.iml
+frontend/*.iml
 .DS_Store
 Thumbs.db
+*.env
+.env.*
+*.pem
+*.key

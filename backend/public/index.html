@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('pawvia-color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>PAWVIA — Community Pet Directory</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --forest: #1f5a3d;
+      --forest-light: #2e7d54;
+      --cream: light-dark(#f6efe2, #23332b);
+      --bg: light-dark(#fcfbf7, #111915);
+      --surface: light-dark(#ffffff, #1b2721);
+      --surface-alt: light-dark(#f8f4ec, #202f28);
+      --border: light-dark(#e9e2d3, #2f4339);
+      --text: light-dark(#1f2a24, #edf3ef);
+      --muted: light-dark(#5f6d65, #9eb0a6);
+      --orange: #f2994a;
+      --danger: light-dark(#c84b31, #f07d65);
+      --success: light-dark(#2d8a57, #5ec48c);
+      --warning: light-dark(#c4731e, #f2b46d);
+      --radius: 18px;
+      --shadow: light-dark(0 8px 24px rgba(31, 42, 36, 0.06), 0 8px 24px rgba(0, 0, 0, 0.28));
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--forest);
+      color: #f6efe2;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 28px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--forest), var(--forest-light));
+      color: #fcfbf7;
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .hero-paw {
+      font-size: 2.6rem;
+      background: rgba(255, 255, 255, 0.14);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-num { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+    .stat-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-top: 4px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { margin: 0; font-size: 1.18rem; }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .pet-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pet-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: var(--cream);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--cream);
+      color: var(--text);
+    }
+    .badge.ok { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+    .badge.warn { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+    .badge.danger { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    input, select, textarea {
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid color-mix(in srgb, var(--forest) 45%, transparent);
+      border-color: var(--forest);
+    }
+    .toolbar input { flex: 1 1 200px; }
+
+    button, .btn {
+      font: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--forest); color: #fff; }
+    .btn-accent { background: var(--orange); color: #fff; }
+    .btn-soft { background: var(--cream); color: var(--text); }
+    .btn-danger { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      flex: 1 1 0;
+      max-width: 140px;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.76rem;
+      padding: 6px 8px;
+      border-radius: 14px;
+    }
+    .nav-btn.active {
+      background: var(--cream);
+      color: var(--forest);
+      font-weight: 800;
+    }
+    .nav-btn span.ico { font-size: 1.15rem; }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 22px;
+      width: min(480px, calc(100vw - 28px));
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.25);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(17, 25, 21, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    dialog h1 { margin: 0 0 14px; font-size: 1.25rem; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+    .form-stack label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 18px;
+      z-index: 60;
+      background: var(--forest);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      font-weight: 600;
+      max-width: 340px;
+    }
+    .toast.err { background: var(--danger); }
+    .hidden { display: none !important; }
+    .pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-tabs button.active { background: var(--forest); color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">🐾</div>
+      <span>PAWVIA</span>
+    </div>
+    <div class="topbar-right">
+      <span id="userChip" class="badge">Guest</span>
+      <button id="authTopBtn" type="button" class="btn-primary btn-sm">Sign In</button>
+    </div>
+  </header>
+
+  <main id="appRoot" aria-live="polite"></main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-btn active" data-tab="home"><span class="ico">🏠</span><span>Home</span></button>
+    <button type="button" class="nav-btn" data-tab="directory"><span class="ico">🐶</span><span>Directory</span></button>
+    <button type="button" class="nav-btn" data-tab="lostfound"><span class="ico">🔍</span><span>Lost & Found</span></button>
+    <button type="button" class="nav-btn" data-tab="community"><span class="ico">📢</span><span>Community</span></button>
+    <button type="button" class="nav-btn" data-tab="profile"><span class="ico">👤</span><span>Profile</span></button>
+  </nav>
+
+  <!-- Native Login / Register Dialog -->
+  <dialog id="authDialog" closedby="any" aria-labelledby="authTitle">
+    <h1 id="authTitle">Sign in to PAWVIA</h1>
+    <div class="pill-tabs">
+      <button type="button" class="btn-soft btn-sm active" id="modeLoginBtn">Login</button>
+      <button type="button" class="btn-soft btn-sm" id="modeRegBtn">Register</button>
+    </div>
+    <form id="authForm" class="form-stack">
+      <label id="regNameWrap" class="hidden">Full Name
+        <input id="authName" type="text" autocomplete="name" placeholder="Your name">
+      </label>
+      <label>Email Address
+        <input id="authEmail" type="email" autocomplete="email" required value="lokeshsan@pawvia.local" autofocus>
+      </label>
+      <label>Password
+        <input id="authPassword" type="password" autocomplete="current-password" required value="Pawvia@123">
+      </label>
+      <label id="regAreaWrap" class="hidden">Community Area
+        <select id="authArea">
+          <option>Green Park</option>
+          <option>Oakwood Avenue</option>
+          <option>Maple Colony</option>
+          <option>Lakeview Enclave</option>
+          <option>Riverside Layout</option>
+        </select>
+      </label>
+      <div class="meta">Demo: lokeshsan@pawvia.local / Pawvia@123 · Admin: admin@pawvia.local / Admin@1234</div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-soft" id="cancelAuthBtn">Cancel</button>
+        <button type="submit" class="btn-primary" id="submitAuthBtn">Login</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Add Pet Dialog -->
+  <dialog id="petDialog" closedby="any" aria-labelledby="petDialogTitle">
+    <h1 id="petDialogTitle">Register a Pet</h1>
+    <form id="petForm" class="form-stack">
+      <label>Pet Name *<input id="petName" required autofocus placeholder="e.g. Buddy"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label>Category
+          <select id="petCategory">
+            <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+          </select>
+        </label>
+        <label>Gender
+          <select id="petGender"><option>Male</option><option>Female</option><option>Unknown</option></select>
+        </label>
+      </div>
+      <label>Breed<input id="petBreed" placeholder="Golden Retriever, Indie..."></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label>Age (Years)<input id="petYears" type="number" min="0" max="40" value="1"></label>
+        <label>Community Area
+          <select id="petArea">
+            <option>Green Park</option><option>Oakwood Avenue</option><option>Maple Colony</option>
+            <option>Lakeview Enclave</option><option>Riverside Layout</option>
+          </select>
+        </label>
+      </div>
+      <label>Vaccination Status
+        <select id="petVacStatus">
+          <option>Vaccinated</option><option>Partially Vaccinated</option><option>Due Soon</option><option>Overdue</option><option>Not Vaccinated</option>
+        </select>
+      </label>
+      <label>Description<textarea id="petDesc" rows="2" placeholder="Friendly, loves morning walks..."></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-soft" id="cancelPetBtn">Cancel</button>
+        <button type="submit" class="btn-primary">Save Pet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Report Dialog -->
+  <dialog id="reportDialog" closedby="any" aria-labelledby="reportDialogTitle">
+    <h1 id="reportDialogTitle">Report Lost or Found Pet</h1>
+    <form id="reportForm" class="form-stack">
+      <label>Type
+        <select id="repType"><option value="lost">Lost Pet</option><option value="found">Found Pet</option></select>
+      </label>
+      <label>Pet Name / Label *<input id="repName" required autofocus placeholder="e.g. Buddy"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label>Category
+          <select id="repCat"><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select>
+        </label>
+        <label>Last Seen Area
+          <select id="repArea">
+            <option>Green Park</option><option>Oakwood Avenue</option><option>Maple Colony</option>
+            <option>Lakeview Enclave</option><option>Riverside Layout</option>
+          </select>
+        </label>
+      </div>
+      <label>Description *<textarea id="repDesc" rows="3" required placeholder="Collar color, distinct markings..."></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-soft" id="cancelRepBtn">Cancel</button>
+        <button type="submit" class="btn-accent">Submit Report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastBox" class="toast hidden" role="status"></div>
+
+  <script>
+    const state = {
+      tab: 'home',
+      token: localStorage.getItem('pawvia_token') || '',
+      user: null,
+      stats: {},
+      pets: [],
+      reports: [],
+      adoptions: [],
+      vaccinations: [],
+      announcements: [],
+      communitySub: 'announcements',
+      petSearch: '',
+      petCategory: 'All',
+      petArea: 'All',
+      repFilter: 'all',
+      authMode: 'login',
+      themePref: localStorage.getItem('pawvia-color-scheme') || 'system',
+    };
+
+    const el = (tag, props = {}, children = []) => {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+        else if (v !== null && v !== undefined) node.setAttribute(k, v);
+      }
+      for (const c of children) {
+        if (c === null || c === undefined) continue;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      }
+      return node;
+    };
+
+    let toastTimer;
+    function toast(msg, isErr = false) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.className = 'toast' + (isErr ? ' err' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (state.token) headers.Authorization = 'Bearer ' + state.token;
+      const res = await fetch('/api' + path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+      return data;
+    }
+
+    function applyTheme(pref) {
+      state.themePref = pref;
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (pref === 'light' || pref === 'dark') {
+        meta.content = pref;
+        try { localStorage.setItem('pawvia-color-scheme', pref); } catch (_) {}
+      } else {
+        meta.content = 'light dark';
+        try { localStorage.removeItem('pawvia-color-scheme'); } catch (_) {}
+      }
+    }
+
+    function vacBadgeClass(status) {
+      if (status === 'Vaccinated' || status === 'Completed') return 'badge ok';
+      if (status === 'Overdue') return 'badge danger';
+      if (status === 'Due Soon' || status === 'Partially Vaccinated') return 'badge warn';
+      return 'badge';
+    }
+
+    function petAvatar(url, category) {
+      if (url && /^https?:\/\//.test(url)) {
+        const img = el('img', { class: 'avatar', src: url, alt: category + ' photo', loading: 'lazy' });
+        img.addEventListener('error', () => {
+          const fallback = el('div', { class: 'avatar', text: categoryEmoji(category) });
+          img.replaceWith(fallback);
+        });
+        return img;
+      }
+      return el('div', { class: 'avatar', text: categoryEmoji(category) });
+    }
+
+    function categoryEmoji(cat) {
+      return ({ Dog: '🐶', Cat: '🐱', Bird: '🐦', Rabbit: '🐰' })[cat] || '🐾';
+    }
+
+    async function loadAll() {
+      try {
+        if (state.token) {
+          try {
+            const me = await api('/auth/me');
+            state.user = me.user;
+          } catch (_) {
+            state.token = '';
+            state.user = null;
+            localStorage.removeItem('pawvia_token');
+          }
+        }
+        const [st, pt, rp, ad, vc, an] = await Promise.all([
+          api('/dashboard/stats'),
+          api('/pets'),
+          api('/reports'),
+          api('/adoptions'),
+          api('/vaccinations'),
+          api('/announcements'),
+        ]);
+        state.stats = st.stats || {};
+        state.pets = pt.pets || [];
+        state.reports = rp.reports || [];
+        state.adoptions = ad.adoptions || [];
+        state.vaccinations = vc.vaccinations || [];
+        state.announcements = an.announcements || [];
+        updateTopbar();
+        render();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function updateTopbar() {
+      const chip = document.getElementById('userChip');
+      const btn = document.getElementById('authTopBtn');
+      if (state.user) {
+        chip.textContent = state.user.username + ' · ' + state.user.role;
+        btn.textContent = 'Logout';
+      } else {
+        chip.textContent = 'Guest';
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    function renderHome(root) {
+      const name = state.user ? state.user.username.split(' ')[0] : 'Neighbour';
+      const area = state.user ? state.user.community_area : 'Local Community';
+      root.appendChild(el('section', { class: 'hero' }, [
+        el('div', {}, [
+          el('h1', { text: 'Welcome, ' + name }),
+          el('p', { text: area + ' · Live C++17 + SQLite Community Pet Directory' }),
+        ]),
+        el('div', { class: 'hero-paw', text: '🐾', 'aria-hidden': 'true' }),
+      ]));
+
+      const s = state.stats;
+      const statsGrid = el('section', { class: 'stats-grid' });
+      [
+        ['Registered Pets', s.total_pets || 0],
+        ['Dogs', s.dogs_count || 0],
+        ['Cats', s.cats_count || 0],
+        ['Vaccinated', s.vaccinated_count || 0],
+        ['Overdue Vaccines', s.overdue_vaccinations || 0],
+        ['Open Lost Alerts', s.open_lost_reports || 0],
+      ].forEach(([label, num]) => {
+        statsGrid.appendChild(el('div', { class: 'card' }, [
+          el('div', { class: 'stat-num', text: String(num) }),
+          el('div', { class: 'stat-label', text: label }),
+        ]));
+      });
+      root.appendChild(statsGrid);
+
+      const alerts = state.reports.filter(r => r.report_type === 'lost' && (r.status === 'open' || r.status === 'verified'));
+      if (alerts.length) {
+        root.appendChild(el('div', { class: 'section-head' }, [
+          el('h2', { text: 'Lost Pet Alerts' }),
+          el('button', { type: 'button', class: 'btn-soft btn-sm', text: 'See all', onclick: () => setTab('lostfound') }),
+        ]));
+        const grid = el('div', { class: 'grid-cards' });
+        alerts.slice(0, 3).forEach(r => {
+          grid.appendChild(el('div', { class: 'card pet-card' }, [
+            el('div', { class: 'pet-row' }, [
+              petAvatar(r.photo_url, r.category),
+              el('div', {}, [
+                el('div', { class: 'badges' }, [
+                  el('span', { class: 'badge danger', text: 'LOST' }),
+                  el('span', { class: 'badge', text: r.status.toUpperCase() }),
+                ]),
+                el('div', { style: 'font-weight:800;margin-top:4px', text: r.pet_name + ' · ' + r.breed }),
+                el('div', { class: 'meta', text: r.last_seen_area + ' · ' + r.date_reported }),
+              ]),
+            ]),
+          ]));
+        });
+        root.appendChild(grid);
+      }
+
+      root.appendChild(el('div', { class: 'section-head' }, [
+        el('h2', { text: 'Latest Community Announcements' }),
+        el('button', { type: 'button', class: 'btn-soft btn-sm', text: 'Community Hub', onclick: () => setTab('community') }),
+      ]));
+      const annGrid = el('div', { class: 'grid-cards' });
+      state.announcements.slice(0, 3).forEach(a => {
+        annGrid.appendChild(el('div', { class: 'card' }, [
+          el('div', { class: 'badges' }, [
+            el('span', { class: 'badge ok', text: a.category.replace('_', ' ').toUpperCase() }),
+            a.event_date ? el('span', { class: 'meta', text: a.event_date }) : null,
+          ]),
+          el('h3', { style: 'margin:8px 0 4px;font-size:1rem', text: a.title }),
+          el('p', { class: 'meta', style: 'margin:0', text: a.content }),
+        ]));
+      });
+      root.appendChild(annGrid);
+    }
+
+    function renderDirectory(root) {
+      root.appendChild(el('div', { class: 'section-head' }, [
+        el('h2', { text: 'Community Pet Directory' }),
+        el('button', {
+          type: 'button',
+          class: 'btn-accent btn-sm',
+          text: '+ Register Pet',
+          onclick: () => {
+            if (!state.user) return toast('Please sign in to register a pet.', true);
+            document.getElementById('petDialog').showModal();
+          },
+        }),
+      ]));
+
+      const searchInput = el('input', {
+        type: 'search',
+        placeholder: 'Search by pet name or breed...',
+        value: state.petSearch,
+      });
+      searchInput.addEventListener('input', (e) => {
+        state.petSearch = e.target.value;
+        renderPetsList(grid);
+      });
+      const catSel = el('select', { 'aria-label': 'Filter by category' },
+        ['All', 'Dog', 'Cat', 'Bird', 'Rabbit', 'Other'].map(c =>
+          el('option', { value: c, text: c, selected: state.petCategory === c ? 'selected' : null })
+        )
+      );
+      catSel.addEventListener('change', (e) => {
+        state.petCategory = e.target.value;
+        renderPetsList(grid);
+      });
+      const areaSel = el('select', { 'aria-label': 'Filter by community area' },
+        ['All', 'Green Park', 'Oakwood Avenue', 'Maple Colony', 'Lakeview Enclave', 'Riverside Layout'].map(a =>
+          el('option', { value: a, text: a, selected: state.petArea === a ? 'selected' : null })
+        )
+      );
+      areaSel.addEventListener('change', (e) => {
+        state.petArea = e.target.value;
+        renderPetsList(grid);
+      });
+
+      root.appendChild(el('div', { class: 'toolbar' }, [searchInput, catSel, areaSel]));
+      const grid = el('div', { class: 'grid-cards' });
+      root.appendChild(grid);
+      renderPetsList(grid);
+    }
+
+    function renderPetsList(grid) {
+      grid.innerHTML = '';
+      const q = state.petSearch.trim().toLowerCase();
+      const filtered = state.pets.filter(p => {
+        if (state.petCategory !== 'All' && p.category !== state.petCategory) return false;
+        if (state.petArea !== 'All' && p.community_area !== state.petArea) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.breed.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        grid.appendChild(el('div', { class: 'card meta', text: 'No matching pets found.' }));
+        return;
+      }
+      filtered.forEach(p => {
+        const canDel = state.user && (state.user.id === p.owner_id || state.user.role === 'admin');
+        grid.appendChild(el('div', { class: 'card pet-card' }, [
+          el('div', { class: 'pet-row' }, [
+            petAvatar(p.primary_photo_url, p.category),
+            el('div', { style: 'flex:1;min-width:0' }, [
+              el('div', { style: 'font-weight:800;font-size:1.05rem', text: p.name }),
+              el('div', { class: 'meta', text: p.breed + ' · ' + p.age_years + ' yr · ' + p.gender }),
+              el('div', { class: 'meta', text: '📍 ' + p.community_area + ' · By ' + p.owner_name }),
+            ]),
+          ]),
+          p.description ? el('div', { class: 'meta', text: p.description }) : null,
+          el('div', { class: 'badges', style: 'justify-content:space-between' }, [
+            el('span', { class: vacBadgeClass(p.vaccination_status), text: p.vaccination_status }),
+            canDel ? el('button', {
+              type: 'button',
+              class: 'btn-danger btn-sm',
+              text: 'Delete',
+              onclick: async () => {
+                if (!confirm('Delete ' + p.name + ' from PAWVIA?')) return;
+                try {
+                  await api('/pets/' + p.id, { method: 'DELETE' });
+                  toast('Deleted ' + p.name);
+                  await loadAll();
+                } catch (err) { toast(err.message, true); }
+              },
+            }) : null,
+          ]),
+        ]));
+      });
+    }
+
+    function renderLostFound(root) {
+      root.appendChild(el('div', { class: 'section-head' }, [
+        el('h2', { text: 'Lost & Found Reports' }),
+        el('button', {
+          type: 'button',
+          class: 'btn-accent btn-sm',
+          text: '+ Report Pet',
+          onclick: () => {
+            if (!state.user) return toast('Please sign in to submit a report.', true);
+            document.getElementById('reportDialog').showModal();
+          },
+        }),
+      ]));
+
+      const tabs = el('div', { class: 'pill-tabs' });
+      ['all', 'lost', 'found'].forEach(t => {
+        tabs.appendChild(el('button', {
+          type: 'button',
+          class: 'btn-soft btn-sm' + (state.repFilter === t ? ' active' : ''),
+          text: t.toUpperCase(),
+          onclick: () => { state.repFilter = t; render(); },
+        }));
+      });
+      root.appendChild(tabs);
+
+      const grid = el('div', { class: 'grid-cards' });
+      const list = state.reports.filter(r => state.repFilter === 'all' || r.report_type === state.repFilter);
+      list.forEach(r => {
+        const canMod = state.user && (state.user.id === r.reporter_id || state.user.role === 'admin' || state.user.role === 'moderator');
+        grid.appendChild(el('div', { class: 'card pet-card' }, [
+          el('div', { class: 'pet-row' }, [
+            petAvatar(r.photo_url, r.category),
+            el('div', {}, [
+              el('div', { class: 'badges' }, [
+                el('span', { class: r.report_type === 'lost' ? 'badge danger' : 'badge ok', text: r.report_type.toUpperCase() }),
+                el('span', { class: r.status === 'reunited' ? 'badge ok' : 'badge warn', text: r.status.toUpperCase() }),
+              ]),
+              el('div', { style: 'font-weight:800;margin-top:4px', text: r.pet_name + ' · ' + r.breed }),
+              el('div', { class: 'meta', text: r.last_seen_area + ' · ' + r.date_reported }),
+            ]),
+          ]),
+          el('div', { class: 'meta', text: r.description }),
+          canMod && r.status !== 'reunited' ? el('button', {
+            type: 'button',
+            class: 'btn-soft btn-sm',
+            text: 'Mark Reunited',
+            onclick: async () => {
+              try {
+                await api('/reports/' + r.id, { method: 'PUT', body: JSON.stringify({ status: 'reunited' }) });
+                toast('Marked as reunited!');
+                await loadAll();
+              } catch (err) { toast(err.message, true); }
+            },
+          }) : null,
+        ]));
+      });
+      root.appendChild(grid);
+    }
+
+    function renderCommunity(root) {
+      root.appendChild(el('div', { class: 'section-head' }, [
+        el('h2', { text: 'Community Hub' }),
+      ]));
+      const tabs = el('div', { class: 'pill-tabs' });
+      [
+        ['announcements', 'Announcements'],
+        ['adoptions', 'Adoptions'],
+        ['vaccinations', 'Vaccinations'],
+      ].forEach(([key, label]) => {
+        tabs.appendChild(el('button', {
+          type: 'button',
+          class: 'btn-soft btn-sm' + (state.communitySub === key ? ' active' : ''),
+          text: label,
+          onclick: () => { state.communitySub = key; render(); },
+        }));
+      });
+      root.appendChild(tabs);
+
+      const grid = el('div', { class: 'grid-cards' });
+      if (state.communitySub === 'announcements') {
+        state.announcements.forEach(a => {
+          grid.appendChild(el('div', { class: 'card' }, [
+            el('div', { class: 'badges' }, [
+              el('span', { class: 'badge ok', text: a.category.replace('_', ' ').toUpperCase() }),
+              a.event_date ? el('span', { class: 'meta', text: a.event_date }) : null,
+            ]),
+            el('h3', { style: 'margin:8px 0 6px;font-size:1.02rem', text: a.title }),
+            el('p', { class: 'meta', style: 'margin:0 0 8px', text: a.content }),
+            el('div', { class: 'meta', text: a.community_area + ' · By ' + a.author_name }),
+          ]));
+        });
+      } else if (state.communitySub === 'adoptions') {
+        state.adoptions.forEach(a => {
+          grid.appendChild(el('div', { class: 'card pet-card' }, [
+            el('div', { class: 'pet-row' }, [
+              petAvatar(a.photo_url, a.category),
+              el('div', {}, [
+                el('div', { style: 'font-weight:800', text: a.pet_name }),
+                el('div', { class: 'meta', text: a.breed + ' · ' + a.age_label }),
+                el('span', { class: a.status === 'available' ? 'badge ok' : 'badge warn', text: a.status.replace('_', ' ').toUpperCase() }),
+              ]),
+            ]),
+            el('div', { class: 'meta', text: a.description }),
+          ]));
+        });
+      } else {
+        state.vaccinations.forEach(v => {
+          grid.appendChild(el('div', { class: 'card' }, [
+            el('div', { class: 'badges', style: 'justify-content:space-between' }, [
+              el('strong', { text: v.pet_name + ' · ' + v.vaccine_name }),
+              el('span', { class: vacBadgeClass(v.status), text: v.status }),
+            ]),
+            el('div', { class: 'meta', style: 'margin-top:6px', text: 'Given: ' + v.vaccination_date + ' · Due: ' + (v.next_due_date || 'N/A') }),
+            v.clinic_name ? el('div', { class: 'meta', text: v.clinic_name }) : null,
+          ]));
+        });
+      }
+      root.appendChild(grid);
+    }
+
+    function renderProfile(root) {
+      root.appendChild(el('div', { class: 'section-head' }, [
+        el('h2', { text: 'Profile & Settings' }),
+      ]));
+
+      const profileCard = el('div', { class: 'card', style: 'margin-bottom:14px' });
+      if (state.user) {
+        profileCard.appendChild(el('h3', { style: 'margin:0 0 4px', text: state.user.username }));
+        profileCard.appendChild(el('div', { class: 'meta', text: state.user.email + ' · ' + state.user.role.toUpperCase() + ' · ' + state.user.community_area }));
+        if (state.user.role === 'admin') {
+          profileCard.appendChild(el('div', { style: 'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap' }, [
+            el('button', {
+              type: 'button',
+              class: 'btn-primary btn-sm',
+              text: 'Backup SQLite DB',
+              onclick: async () => {
+                try {
+                  const res = await api('/admin/backup', { method: 'POST', body: '{}' });
+                  toast('Backup created: ' + res.backup_path);
+                } catch (err) { toast(err.message, true); }
+              },
+            }),
+            el('button', {
+              type: 'button',
+              class: 'btn-soft btn-sm',
+              text: 'Run Vaccination Reminders',
+              onclick: async () => {
+                try {
+                  const res = await api('/admin/run-reminders', { method: 'POST', body: '{}' });
+                  toast('Reminders created: ' + res.notifications_created);
+                } catch (err) { toast(err.message, true); }
+              },
+            }),
+          ]));
+        }
+      } else {
+        profileCard.appendChild(el('p', { class: 'meta', style: 'margin:0 0 12px', text: 'Sign in to register pets, submit lost/found reports, and access role-based controls.' }));
+        profileCard.appendChild(el('button', {
+          type: 'button',
+          class: 'btn-primary btn-sm',
+          text: 'Sign In / Register',
+          onclick: () => document.getElementById('authDialog').showModal(),
+        }));
+      }
+      root.appendChild(profileCard);
+
+      const themeCard = el('div', { class: 'card' }, [
+        el('strong', { text: 'Appearance' }),
+        el('div', { class: 'meta', style: 'margin:4px 0 10px', text: 'Choose how PAWVIA adapts its color scheme.' }),
+        el('div', { class: 'pill-tabs' }, [
+          ['system', 'System'],
+          ['light', 'Light'],
+          ['dark', 'Dark'],
+        ].map(([val, label]) => el('button', {
+          type: 'button',
+          class: 'btn-soft btn-sm' + (state.themePref === val ? ' active' : ''),
+          text: label,
+          onclick: () => { applyTheme(val); render(); },
+        }))),
+        el('div', { class: 'meta', style: 'margin-top:8px', text: 'Project by LOKESHSAN M L (2526J0856) · II B.Sc.IT – A · REST API: http://localhost:8080/api/health' }),
+      ]);
+      root.appendChild(themeCard);
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      root.innerHTML = '';
+      if (state.tab === 'home') renderHome(root);
+      else if (state.tab === 'directory') renderDirectory(root);
+      else if (state.tab === 'lostfound') renderLostFound(root);
+      else if (state.tab === 'community') renderCommunity(root);
+      else renderProfile(root);
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.addEventListener('click', () => setTab(b.dataset.tab));
+    });
+
+    // Top auth button
+    document.getElementById('authTopBtn').addEventListener('click', async () => {
+      if (state.user) {
+        try { await api('/auth/logout', { method: 'POST', body: '{}' }); } catch (_) {}
+        state.token = '';
+        state.user = null;
+        localStorage.removeItem('pawvia_token');
+        updateTopbar();
+        render();
+        toast('Logged out.');
+      } else {
+        document.getElementById('authDialog').showModal();
+      }
+    });
+
+    // Auth modal mode switch
+    const authDialog = document.getElementById('authDialog');
+    const setAuthMode = (mode) => {
+      state.authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('regNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('regAreaWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('submitAuthBtn').textContent = isReg ? 'Register' : 'Login';
+      document.getElementById('modeLoginBtn').classList.toggle('active', !isReg);
+      document.getElementById('modeRegBtn').classList.toggle('active', isReg);
+    };
+    document.getElementById('modeLoginBtn').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('modeRegBtn').addEventListener('click', () => setAuthMode('register'));
+    document.getElementById('cancelAuthBtn').addEventListener('click', () => authDialog.close());
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const res = state.authMode === 'register'
+          ? await api('/auth/register', {
+              method: 'POST',
+              body: JSON.stringify({
+                username: document.getElementById('authName').value.trim(),
+                email,
+                password,
+                community_area: document.getElementById('authArea').value,
+              }),
+            })
+          : await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('pawvia_token', res.token);
+        authDialog.close();
+        toast(res.message || 'Signed in!');
+        await loadAll();
+      } catch (err) { toast(err.message, true); }
+    });
+
+    // Pet modal
+    const petDialog = document.getElementById('petDialog');
+    document.getElementById('cancelPetBtn').addEventListener('click', () => petDialog.close());
+    document.getElementById('petForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/pets', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('petName').value.trim(),
+            category: document.getElementById('petCategory').value,
+            gender: document.getElementById('petGender').value,
+            breed: document.getElementById('petBreed').value.trim() || 'Mixed',
+            age_years: parseInt(document.getElementById('petYears').value, 10) || 0,
+            community_area: document.getElementById('petArea').value,
+            vaccination_status: document.getElementById('petVacStatus').value,
+            description: document.getElementById('petDesc').value.trim(),
+          }),
+        });
+        e.target.reset();
+        petDialog.close();
+        toast('Pet registered successfully!');
+        await loadAll();
+      } catch (err) { toast(err.message, true); }
+    });
+
+    // Report modal
+    const reportDialog = document.getElementById('reportDialog');
+    document.getElementById('cancelRepBtn').addEventListener('click', () => reportDialog.close());
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/reports', {
+          method: 'POST',
+          body: JSON.stringify({
+            report_type: document.getElementById('repType').value,
+            pet_name: document.getElementById('repName').value.trim(),
+            category: document.getElementById('repCat').value,
+            last_seen_area: document.getElementById('repArea').value,
+            description: document.getElementById('repDesc').value.trim(),
+          }),
+        });
+        e.target.reset();
+        reportDialog.close();
+        toast('Report submitted!');
+        await loadAll();
+      } catch (err) { toast(err.message, true); }
+    });
+
+    // Light-dismiss fallback for browsers lacking dialog[closedby]
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
+        let downOut = false;
+        d.addEventListener('pointerdown', (e) => { downOut = outside(e, d); });
+        d.addEventListener('pointerup', (e) => { if (downOut && outside(e, d)) d.close(); });
+      }
+    }
+
+    // Sync theme changes across tabs
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pawvia-color-scheme') {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        meta.content = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
+      }
+    });
+
+    loadAll();
+  </script>
+</body>
+</html>

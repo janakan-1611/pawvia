@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: pawvia-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PAWVIA_ALLOWED_ORIGIN
+        value: https://janakan-1611.github.io
+      - key: PAWVIA_DB_PATH
+        value: /data/pawvia.db
+      - key: PAWVIA_BACKUP_DIR
+        value: /data/backups
+      - key: PAWVIA_LOG_FILE
+        value: /data/pawvia_api.log
+    # Note: Render persistent disks require a paid plan. On free tier,
+    # SQLite re-seeds demo records automatically whenever the container restarts.
+    # To persist user data across deploys, attach a disk mounted at /data.
+    # disk:
+    #   name: pawvia-data
+    #   mountPath: /data
+    #   sizeGB: 1
