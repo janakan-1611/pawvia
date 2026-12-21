@@ -136,6 +136,38 @@ class _DirectoryPageState extends State<DirectoryPage> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Cancel'),
             ),
+            FilledButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                final data = {
+                  'name': name.text.trim(),
+                  'species': species.text.trim(),
+                  'breed': breed.text.trim(),
+                  'owner': owner.text.trim(),
+                  'contact': contact.text.trim(),
+                  'location': location.text.trim(),
+                  'status': status,
+                };
+                final r = pet == null
+                    ? await http.post(
+                        Uri.parse(api),
+                        headers: {'Content-Type': 'application/json'},
+                        body: jsonEncode(data),
+                      )
+                    : await http.put(
+                        Uri.parse('$api/${pet['id']}'),
+                        headers: {'Content-Type': 'application/json'},
+                        body: jsonEncode(data),
+                      );
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (r.statusCode == 200 || r.statusCode == 201) {
+                  loadPets();
+                } else {
+                  showMessage('Save failed. Check backend.');
+                }
+              },
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
