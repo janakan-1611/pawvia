@@ -41,4 +41,10 @@ int main() {
         cors(res);
         res.status = 204;
     });
+
+    svr.Get("/api/pets", [](const Request&, Response& res) {
+        std::lock_guard<std::mutex> lock(db_mutex);
+        cors(res);
+        res.set_content(load_pets().dump(), "application/json");
+    });
 }
