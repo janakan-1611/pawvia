@@ -222,11 +222,50 @@ class _DirectoryPageState extends State<DirectoryPage> {
                   Expanded(
                     child: loading
                         ? const Center(child: CircularProgressIndicator())
-                        : const Center(
-                            child: Text(
-                              'No pets listed yet. Select “Add pet” to create the first record.',
-                            ),
-                          ),
+                        : pets.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'No pets listed yet. Select “Add pet” to create the first record.',
+                                ),
+                              )
+                            : ListView.separated(
+                                itemCount: pets.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (ctx, i) {
+                                  final p = pets[i];
+                                  return Card(
+                                    child: ListTile(
+                                      leading: CircleAvatar(
+                                        child: Icon(
+                                          p['species'].toString().toLowerCase() == 'cat'
+                                              ? Icons.pets
+                                              : Icons.cruelty_free,
+                                        ),
+                                      ),
+                                      title: Text('${p['name']} • ${p['species']}'),
+                                      subtitle: Text(
+                                        '${p['breed']} | Owner: ${p['owner']}\n${p['location']} • ${p['contact']}\nStatus: ${p['status']}',
+                                      ),
+                                      isThreeLine: true,
+                                      trailing: Wrap(
+                                        spacing: 0,
+                                        children: [
+                                          IconButton(
+                                            onPressed: () => editPet(Map.from(p)),
+                                            icon: const Icon(Icons.edit),
+                                            tooltip: 'Edit',
+                                          ),
+                                          IconButton(
+                                            onPressed: () => deletePet(p['id']),
+                                            icon: const Icon(Icons.delete_outline),
+                                            tooltip: 'Delete',
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                   ),
                 ],
               ),
