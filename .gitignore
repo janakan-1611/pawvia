@@ -1,0 +1,17 @@
+# Build outputs
+backend/build/
+frontend/build/
+*.exe
+*.obj
+
+# Local runtime data
+backend/pets.json
+
+# Flutter / Dart / IDE caches
+frontend/.dart_tool/
+frontend/.flutter-plugins*
+frontend/.idea/
+frontend/*.iml
+.vscode/
+.DS_Store
+Thumbs.db
