@@ -28,6 +28,12 @@ void save_pets(const json& data) {
     out << data.dump(2);
 }
 
+void cors(Response& res) {
+    res.set_header("Access-Control-Allow-Origin", "*");
+    res.set_header("Access-Control-Allow-Headers", "Content-Type");
+    res.set_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+}
+
 int main() {
     return 0;
 }
