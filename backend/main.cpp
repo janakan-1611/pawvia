@@ -23,6 +23,11 @@ json load_pets() {
     }
 }
 
+void save_pets(const json& data) {
+    std::ofstream out(DB_FILE);
+    out << data.dump(2);
+}
+
 int main() {
     return 0;
 }
