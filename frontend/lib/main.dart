@@ -73,6 +73,65 @@ class _DirectoryPageState extends State<DirectoryPage> {
   void showMessage(String s) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
+  Future<void> editPet([Map? pet]) async {
+    final name = TextEditingController(text: pet?['name'] ?? '');
+    final species = TextEditingController(text: pet?['species'] ?? 'Dog');
+    final breed = TextEditingController(text: pet?['breed'] ?? '');
+    final owner = TextEditingController(text: pet?['owner'] ?? '');
+    final contact = TextEditingController(text: pet?['contact'] ?? '');
+    final location = TextEditingController(text: pet?['location'] ?? '');
+    String status = pet?['status'] ?? 'Active';
+    final formKey = GlobalKey<FormState>();
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: Text(pet == null ? 'Add community pet' : 'Update pet record'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in [
+                      ['Pet name', name],
+                      ['Species', species],
+                      ['Breed', breed],
+                      ['Owner name', owner],
+                      ['Contact number', contact],
+                      ['Community location', location],
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TextFormField(
+                          controller: item[1] as TextEditingController,
+                          decoration: InputDecoration(
+                            labelText: item[0] as String,
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (v) =>
+                              v == null || v.trim().isEmpty ? 'Required field' : null,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => const Scaffold(
         body: Center(child: Text('Pawvia • Community Pet Directory')),
