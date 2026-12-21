@@ -59,6 +59,17 @@ int main() {
                     return;
                 }
             }
+            std::lock_guard<std::mutex> lock(db_mutex);
+            auto pets = load_pets();
+            int next_id = 1;
+            for (auto& p : pets) {
+                if (p.value("id", 0) >= next_id) next_id = p.value("id", 0) + 1;
+            }
+            body["id"] = next_id;
+            pets.push_back(body);
+            save_pets(pets);
+            res.status = 201;
+            res.set_content(body.dump(), "application/json");
         } catch (...) {
             res.status = 400;
             res.set_content(R"({"error":"Invalid JSON."})", "application/json");
