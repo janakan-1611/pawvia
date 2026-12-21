@@ -2,20 +2,20 @@
 
 GitHub Pages hosts **static files only** — it cannot compile or run C++ executables (`pawvia_server`).
 PAWVIA uses a split production architecture:
-- **Frontend (Flutter Web):** `https://lokeshsanmoorthy-rgb.github.io/pawvia/` (deployed via GitHub Actions)
+- **Frontend (Flutter Web):** `https://janakan-1611.github.io/pawvia/` (deployed via GitHub Actions)
 - **Backend (C++17 + SQLite3):** Hosted via Docker on Render / Railway / Fly.io / Koyeb (assigned `PORT`)
 
 ---
 
 ## Step 1: Deploy the C++17 Backend (Render via Docker)
 
-1. Push this `PAWVIA/` folder as its own repository to `https://github.com/lokeshsanmoorthy-rgb/pawvia` on branch `main`.
+1. Push this `PAWVIA/` folder as its own repository to `https://github.com/janakan-1611/pawvia` on branch `main` (or review and merge `modular-pawvia-pages`).
 2. In [Render](https://render.com/) (or Railway / Fly.io):
    - Click **New → Blueprint** (uses `render.yaml`) **or New → Web Service → Docker**.
-   - Select repository `lokeshsanmoorthy-rgb/pawvia`.
+   - Select repository `janakan-1611/pawvia`.
    - Dockerfile path: `backend/Dockerfile`, Docker context: `.` (repository root).
    - Set environment variables:
-     - `PAWVIA_ALLOWED_ORIGIN`: `https://lokeshsanmoorthy-rgb.github.io`
+     - `PAWVIA_ALLOWED_ORIGIN`: `https://janakan-1611.github.io`
      - `PAWVIA_DB_PATH`: `/data/pawvia.db`
      - `PAWVIA_BACKUP_DIR`: `/data/backups`
      - `PAWVIA_LOG_FILE`: `/data/pawvia_api.log`
@@ -28,7 +28,7 @@ PAWVIA uses a split production architecture:
 
 ## Step 2: Connect Frontend to Backend & Deploy GitHub Pages
 
-1. On GitHub, open **`lokeshsanmoorthy-rgb/pawvia` → Settings → Secrets and variables → Actions → Variables**:
+1. On GitHub, open **`janakan-1611/pawvia` → Settings → Secrets and variables → Actions → Variables**:
    - Create a **Repository Variable** named **`PAWVIA_API_URL`**
    - Value: `https://<your-backend-host>/api` *(no trailing slash, must use HTTPS)*
 2. Open **Settings → Pages**:
@@ -36,7 +36,7 @@ PAWVIA uses a split production architecture:
 3. Push to `main` (or open **Actions → Deploy PAWVIA Flutter Web to GitHub Pages → Run workflow**).
 4. Once green, your app will be live at:
    ```text
-   https://lokeshsanmoorthy-rgb.github.io/pawvia/
+   https://janakan-1611.github.io/pawvia/
    ```
 
 ## Step 3: Localhost Development (Kept Separate from Production)
@@ -59,6 +59,6 @@ Note: Do **not** run `git init` inside `C:\Users\Jana` — initialize Git strict
 ```powershell
 cd C:\Users\Jana\.gemini\antigravity\scratch\PAWVIA
 git init -b main
-git remote add origin https://github.com/lokeshsanmoorthy-rgb/pawvia.git
+git remote add origin https://github.com/janakan-1611/pawvia.git
 ```
 *(Review `git status` carefully before committing and pushing.)*

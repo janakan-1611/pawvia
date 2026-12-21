@@ -8,7 +8,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: PAWVIA_ALLOWED_ORIGIN
-        value: https://lokeshsanmoorthy-rgb.github.io
+        value: https://janakan-1611.github.io
       - key: PAWVIA_DB_PATH
         value: /data/pawvia.db
       - key: PAWVIA_BACKUP_DIR
