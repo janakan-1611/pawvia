@@ -35,5 +35,10 @@ void cors(Response& res) {
 }
 
 int main() {
-    return 0;
+    Server svr;
+
+    svr.Options(R"(.*)", [](const Request&, Response& res) {
+        cors(res);
+        res.status = 204;
+    });
 }
