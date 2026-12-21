@@ -34,7 +34,8 @@ void cors(Response& res) {
     res.set_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    int port = (argc > 1) ? std::stoi(argv[1]) : 8080;
     Server svr;
 
     svr.Options(R"(.*)", [](const Request&, Response& res) {
@@ -126,6 +127,6 @@ int main() {
         res.set_content(R"({"message":"Pet deleted."})", "application/json");
     });
 
-    std::cout << "Pawvia API running at http://localhost:8080\n";
-    svr.listen("0.0.0.0", 8080);
+    std::cout << "Pawvia API running at http://localhost:" << port << "\n" << std::flush;
+    svr.listen("0.0.0.0", port);
 }
