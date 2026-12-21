@@ -47,4 +47,21 @@ int main() {
         cors(res);
         res.set_content(load_pets().dump(), "application/json");
     });
+
+    svr.Post("/api/pets", [](const Request& req, Response& res) {
+        cors(res);
+        try {
+            auto body = json::parse(req.body);
+            for (auto key : {"name", "species", "breed", "owner", "contact", "location", "status"}) {
+                if (!body.contains(key) || !body[key].is_string() || body[key].get<std::string>().empty()) {
+                    res.status = 400;
+                    res.set_content(R"({"error":"All fields are required."})", "application/json");
+                    return;
+                }
+            }
+        } catch (...) {
+            res.status = 400;
+            res.set_content(R"({"error":"Invalid JSON."})", "application/json");
+        }
+    });
 }
