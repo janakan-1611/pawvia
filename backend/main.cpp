@@ -125,4 +125,7 @@ int main() {
         save_pets(filtered);
         res.set_content(R"({"message":"Pet deleted."})", "application/json");
     });
+
+    std::cout << "Pawvia API running at http://localhost:8080\n";
+    svr.listen("0.0.0.0", 8080);
 }
