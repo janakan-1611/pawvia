@@ -61,6 +61,18 @@ class _DirectoryPageState extends State<DirectoryPage> {
     }
   }
 
+  Future<void> deletePet(int id) async {
+    final r = await http.delete(Uri.parse('$api/$id'));
+    if (r.statusCode == 200) {
+      loadPets();
+    } else {
+      showMessage('Could not delete this record.');
+    }
+  }
+
+  void showMessage(String s) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
+
   @override
   Widget build(BuildContext context) => const Scaffold(
         body: Center(child: Text('Pawvia • Community Pet Directory')),
