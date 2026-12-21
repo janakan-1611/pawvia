@@ -11,6 +11,18 @@ using namespace httplib;
 const std::string DB_FILE = "pets.json";
 std::mutex db_mutex;
 
+json load_pets() {
+    std::ifstream in(DB_FILE);
+    if (!in.good()) return json::array();
+    try {
+        json data;
+        in >> data;
+        return data.is_array() ? data : json::array();
+    } catch (...) {
+        return json::array();
+    }
+}
+
 int main() {
     return 0;
 }
