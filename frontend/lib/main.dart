@@ -175,7 +175,63 @@ class _DirectoryPageState extends State<DirectoryPage> {
   }
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: Center(child: Text('Pawvia • Community Pet Directory')),
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Pawvia • Community Pet Directory'),
+          actions: [
+            IconButton(
+              onPressed: loadPets,
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Refresh',
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => editPet(),
+          icon: const Icon(Icons.add),
+          label: const Text('Add pet'),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Community pets',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'A shared directory for keeping pet and owner information up to date.',
+                  ),
+                  const SizedBox(height: 16),
+                  if (!loading && error.isNotEmpty)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.wifi_off),
+                        title: Text(error),
+                        trailing: TextButton(
+                          onPressed: loadPets,
+                          child: const Text('Retry'),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : const Center(
+                            child: Text(
+                              'No pets listed yet. Select “Add pet” to create the first record.',
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
 }
