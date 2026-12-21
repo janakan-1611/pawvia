@@ -34,6 +34,34 @@ class _DirectoryPageState extends State<DirectoryPage> {
   String error = '';
 
   @override
+  void initState() {
+    super.initState();
+    loadPets();
+  }
+
+  Future<void> loadPets() async {
+    setState(() {
+      loading = true;
+      error = '';
+    });
+    try {
+      final r = await http.get(Uri.parse(api));
+      if (r.statusCode != 200) {
+        throw Exception('Server returned ${r.statusCode}');
+      }
+      setState(() {
+        pets = jsonDecode(r.body);
+        loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        loading = false;
+        error = 'Cannot connect to Pawvia API. Start the C++ backend first.';
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => const Scaffold(
         body: Center(child: Text('Pawvia • Community Pet Directory')),
       );
